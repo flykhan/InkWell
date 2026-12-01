@@ -1,7 +1,7 @@
-name: Build (zh-CN)
+name: Build & Release (zh-CN)
 
-# Builds an installable debug APK for the Chinese translation.
-# Runs on every push to the zh branch, and can be started by hand.
+# 构建中文版的签名 release APK，并发布到 GitHub Releases。
+# push 到 zh 分支自动运行，也可以在 Actions 页面手动触发。
 
 on:
   push:
@@ -9,10 +9,10 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
-  build:
+  release:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -29,22 +29,63 @@ jobs:
           SDKMANAGER="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
           yes | "$SDKMANAGER" --licenses > /dev/null 2>&1 || true
           "$SDKMANAGER" "platforms;android-37" > /dev/null || true
-          "$SDKMANAGER" --list_installed | sed -n '1,40p'
 
-      - name: Build the debug APK
+      - name: Restore the signing key
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          echo "$KEYSTORE_BASE64" | base64 -d > inkwell-zh.jks
+          {
+            echo "storeFile=inkwell-zh.jks"
+            echo "storePassword=$KEYSTORE_PASSWORD"
+            echo "keyAlias=$KEY_ALIAS"
+            echo "keyPassword=$KEY_PASSWORD"
+          } > keystore.properties
+          keytool -list -keystore inkwell-zh.jks -storepass "$KEYSTORE_PASSWORD" | grep -i 'SHA256\|指纹\|fingerprint'
+
+      - name: Build the release APK
         run: |
           chmod +x gradlew
-          ./gradlew assembleDebug --no-daemon --stacktrace
+          ./gradlew assembleRelease --no-daemon --stacktrace
 
-      - name: Collect the APK
+      - name: Name the files
+        id: pkg
         run: |
+          version=$(grep -oP 'val appVersion = "\K[^"]+' app/build.gradle.kts)
+          echo "version=$version" >> "$GITHUB_OUTPUT"
           mkdir -p dist
-          cp app/build/outputs/apk/debug/*.apk "dist/InkWell-zh-debug.apk"
+          cp app/build/outputs/apk/release/*.apk "dist/InkWell-${version}-zh.apk"
           (cd dist && sha256sum * > SHA256SUMS.txt)
           ls -lh dist
 
-      - uses: actions/upload-artifact@v4
-        with:
-          name: InkWell-zh-debug
-          path: dist/*
-          if-no-files-found: error
+      - name: Write the release notes
+        env:
+          VERSION: ${{ steps.pkg.outputs.version }}
+        run: |
+          cat > notes.md <<EOF
+          InkWell 中文化版 ${VERSION}（基于上游 v${VERSION}）。
+
+          - 界面文案全部中文化：主界面、微调面板、设置、主题与墨形名称
+          - 应用名显示为「墨韵」，系统语言为中文时自动生效
+          - 代码逻辑与上游一致，未改动模拟与渲染
+
+          **安装前请先卸载官方版 InkWell**：本版本使用自行生成的签名证书，与官方不同，无法覆盖安装。卸载后壁纸需要重新设置一次。
+
+          下载的 APK 可用 SHA256SUMS.txt 校验。英文原版请前往 [上游仓库](https://github.com/kb019/InkWell)。
+          EOF
+          sed -i 's/^ *//' notes.md
+
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.pkg.outputs.version }}
+        run: |
+          tag="v${VERSION}-zh.${{ github.run_number }}"
+          gh release create "$tag" dist/* \
+            --repo "${{ github.repository }}" \
+            --title "墨韵 ${VERSION}（中文化）" \
+            --notes-file notes.md \
+            --latest
