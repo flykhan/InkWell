@@ -1,0 +1,81 @@
+<resources>
+    <string name="app_name">墨韵</string>
+    <string name="wallpaper_description">墨色在液态玻璃中流动。轻点滴落，拖动搅动。</string>
+
+    <!-- Studio screen -->
+    <string name="live_preview">实时预览 — 轻点滴落，拖动搅动</string>
+    <string name="unsupported_device">此设备无法绘制墨水。\n需要支持浮点纹理的 OpenGL ES。</string>
+    <string name="set_wallpaper">设为壁纸</string>
+    <string name="wallpaper_unsupported">此设备不支持</string>
+    <string name="action_rain">落墨</string>
+    <string name="action_clear">清空</string>
+    <string name="action_save">保存</string>
+    <string name="action_tune">微调</string>
+    <string name="action_settings">设置</string>
+    <string name="label_motion">运动</string>
+    <string name="motion_tilt">倾斜</string>
+    <string name="motion_shake">摇晃</string>
+
+    <!-- Tune panel -->
+    <string name="tune_weight">轻重</string>
+    <string name="tune_swirl">涡旋</string>
+    <string name="tune_linger">停留</string>
+    <string name="tune_drop_size">墨滴大小</string>
+    <string name="tune_flow">流速</string>
+    <string name="tune_ink_strength">墨量</string>
+    <string name="tune_brightness">液体亮度</string>
+    <string name="tune_tint">液体色调</string>
+    <string name="tune_rain_rate">落墨频率</string>
+    <string name="tune_light">光照</string>
+    <string name="tune_glow">辉光</string>
+    <string name="tune_caustics">焦散</string>
+    <string name="tune_reset">重置</string>
+    <string name="value_rises">上浮</string>
+    <string name="value_sinks">下沉</string>
+    <string name="value_floats">悬浮</string>
+
+    <!-- Settings panel -->
+    <string name="theme_label">主题</string>
+    <string name="theme_all">全部</string>
+    <string name="theme_system">系统</string>
+    <string name="theme_light">浅色</string>
+    <string name="theme_dark">深色</string>
+    <string name="theme_all_desc">显示所有样式。</string>
+    <string name="theme_system_desc">跟随系统的浅色或深色模式。</string>
+    <string name="theme_light_desc">只显示浅色墨水。</string>
+    <string name="theme_dark_desc">只显示深色墨水。</string>
+    <string name="action_rate">评分与反馈</string>
+    <string name="action_feedback">发送反馈</string>
+    <string name="privacy_policy">隐私政策</string>
+    <string name="terms_of_service">服务条款</string>
+    <string name="version">版本 %1$s</string>
+    <string name="action_close">关闭</string>
+
+    <!-- Ink forms -->
+    <string name="form_swirl">漩涡</string>
+    <string name="form_bloom">绽放</string>
+    <string name="form_ring">圆环</string>
+    <string name="form_burst">迸散</string>
+    <string name="form_thread">丝缕</string>
+    <string name="form_mist">薄雾</string>
+
+    <!-- Styles -->
+    <string name="style_porcelain">青瓷</string>
+    <string name="style_sumi">墨</string>
+    <string name="style_tide">潮汐</string>
+    <string name="style_abyss">深溟</string>
+    <string name="style_crema">焦糖</string>
+    <string name="style_incense">熏香</string>
+    <string name="style_aurora">极光</string>
+    <string name="style_blush">绯晕</string>
+    <string name="style_ember">余烬</string>
+    <string name="style_orchid">兰</string>
+    <string name="style_moonstone">月石</string>
+
+    <!-- Toasts -->
+    <string name="toast_saved">已保存到相册</string>
+    <string name="toast_save_failed">保存图片失败</string>
+    <string name="toast_need_storage">需要存储权限才能保存图片</string>
+    <string name="toast_no_email">没找到邮件应用，可以写信到 %1$s</string>
+    <string name="toast_no_store">没有应用能打开商店页面</string>
+</resources>

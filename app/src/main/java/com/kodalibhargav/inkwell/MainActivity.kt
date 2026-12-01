@@ -64,6 +64,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -88,7 +89,7 @@ class MainActivity : ComponentActivity() {
             if (granted && sim != null) {
                 capture(sim)
             } else {
-                toast("Allow storage access to save images")
+                toast(getString(R.string.toast_need_storage))
             }
         }
 
@@ -127,7 +128,7 @@ class MainActivity : ComponentActivity() {
         try {
             startActivity(intent)
         } catch (_: ActivityNotFoundException) {
-            toast("No email app found. You can write to $SUPPORT_EMAIL")
+            toast(getString(R.string.toast_no_email, SUPPORT_EMAIL))
         }
     }
 
@@ -140,7 +141,7 @@ class MainActivity : ComponentActivity() {
             try {
                 startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://play.google.com/store/apps/details?id=$id")))
             } catch (_: Exception) {
-                toast("No app can open the store page")
+                toast(getString(R.string.toast_no_store))
             }
         }
     }
@@ -165,7 +166,7 @@ class MainActivity : ComponentActivity() {
         sim.capture { bmp ->
             Thread {
                 val ok = bmp != null && InkCapture.save(this, bmp)
-                toast(if (ok) "Saved to gallery" else "Couldn't save the image")
+                toast(getString(if (ok) R.string.toast_saved else R.string.toast_save_failed))
             }.start()
         }
     }
@@ -282,30 +283,31 @@ class InkGlView(
     }
 }
 
-private val TUNE =
+private val TUNE: List<Triple<String, Int, ClosedFloatingPointRange<Float>>> =
     listOf(
-        Triple("weight", "Weight", -1f..1f),
-        Triple("curl", "Swirl", 0f..40f),
-        Triple("linger", "Linger", 0f..1f),
-        Triple("size", "Drop size", .4f..2f),
-        Triple("speed", "Flow", .15f..1f),
-        Triple("strength", "Ink strength", .4f..1.6f),
-        Triple("bright", "Liquid brightness", -1f..1f),
-        Triple("tint", "Liquid tint", -1f..1f),
-        Triple("rainRate", "Rain rate", .3f..3f),
+        Triple("weight", R.string.tune_weight, -1f..1f),
+        Triple("curl", R.string.tune_swirl, 0f..40f),
+        Triple("linger", R.string.tune_linger, 0f..1f),
+        Triple("size", R.string.tune_drop_size, .4f..2f),
+        Triple("speed", R.string.tune_flow, .15f..1f),
+        Triple("strength", R.string.tune_ink_strength, .4f..1.6f),
+        Triple("bright", R.string.tune_brightness, -1f..1f),
+        Triple("tint", R.string.tune_tint, -1f..1f),
+        Triple("rainRate", R.string.tune_rain_rate, .3f..3f),
     )
 
 private fun fmt(
     key: String,
     v: Float,
+    ctx: Context,
 ) = when (key) {
     "weight" ->
         if (v < -.05f) {
-            "Rises"
+            ctx.getString(R.string.value_rises)
         } else if (v > .05f) {
-            "Sinks"
+            ctx.getString(R.string.value_sinks)
         } else {
-            "Floats"
+            ctx.getString(R.string.value_floats)
         }
     "curl" -> "${(v / 40 * 100).toInt()}"
     "size" -> "%.2f×".format(v)
@@ -344,7 +346,7 @@ private fun Studio(
     val sim = remember { InkSim(settings).also(onSim) }
     var tuneOpen by remember { mutableStateOf(false) }
     var settingsOpen by remember { mutableStateOf(false) }
-    var legal by remember { mutableStateOf<Pair<String, String>?>(null) }
+    var legal by remember { mutableStateOf<Pair<Int, String>?>(null) }
     val night = isSystemInDarkTheme()
     SideEffect { settings.setSystemNight(night) }
     val ctx = LocalContext.current
@@ -381,7 +383,7 @@ private fun Studio(
 
         if (unsupported) {
             Text(
-                "This device can't draw the ink.\nIt needs OpenGL ES with floating-point textures.",
+                stringResource(R.string.unsupported_device),
                 color = fg,
                 fontSize = 15.sp,
                 fontWeight = FontWeight.Light,
@@ -391,7 +393,7 @@ private fun Studio(
         }
 
         Text(
-            "Live preview — tap to drop, drag to stir",
+            stringResource(R.string.live_preview),
             color = fg2,
             fontSize = 11.sp,
             letterSpacing = 1.sp,
@@ -411,7 +413,7 @@ private fun Studio(
                 Column(Modifier.weight(1f)) {
                     val pool = settings.stylePool()
                     Text("%02d / %02d".format(pool.indexOf(STYLES.indexOf(s)) + 1, pool.size), color = fg2, fontSize = 11.sp, letterSpacing = 1.4.sp)
-                    Text(s.name, color = fg, fontSize = 24.sp, fontWeight = FontWeight.Light)
+                    Text(stringResource(s.nameRes), color = fg, fontSize = 24.sp, fontWeight = FontWeight.Light)
                 }
                 TextButton(onClick = { settings.stepStyle(-1) }) { Text("‹", color = fg, fontSize = 26.sp) }
                 TextButton(onClick = { settings.stepStyle(1) }) { Text("›", color = fg, fontSize = 26.sp) }
@@ -422,7 +424,7 @@ private fun Studio(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 FORMS.forEachIndexed { i, f ->
-                    Pill(f.name, settings.form == i, fg, fg2) {
+                    Pill(stringResource(f.nameRes), settings.form == i, fg, fg2) {
                         settings.form = i
                         sim.post { sim.sampleDrop() }
                     }
@@ -455,10 +457,10 @@ private fun Studio(
             }
 
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                Pill("Rain", settings.rain, fg, fg2) { settings.rain = !settings.rain }
-                Pill("Clear", false, fg, fg2) { sim.post { sim.clear() } }
-                Pill("Save", false, fg, fg2) { onSave(sim) }
-                Pill("Tune", tuneOpen, fg, fg2) {
+                Pill(stringResource(R.string.action_rain), settings.rain, fg, fg2) { settings.rain = !settings.rain }
+                Pill(stringResource(R.string.action_clear), false, fg, fg2) { sim.post { sim.clear() } }
+                Pill(stringResource(R.string.action_save), false, fg, fg2) { onSave(sim) }
+                Pill(stringResource(R.string.action_tune), tuneOpen, fg, fg2) {
                     tuneOpen = !tuneOpen
                     if (tuneOpen) settingsOpen = false
                 }
@@ -466,11 +468,11 @@ private fun Studio(
 
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Text("MOTION", color = fg2, fontSize = 11.sp, letterSpacing = 1.4.sp, modifier = Modifier.padding(end = 6.dp))
-                    Pill("Tilt", settings.tilt, fg, fg2) { settings.tilt = !settings.tilt }
-                    Pill("Shake", settings.shake, fg, fg2) { settings.shake = !settings.shake }
+                    Text(stringResource(R.string.label_motion), color = fg2, fontSize = 11.sp, letterSpacing = 1.4.sp, modifier = Modifier.padding(end = 6.dp))
+                    Pill(stringResource(R.string.motion_tilt), settings.tilt, fg, fg2) { settings.tilt = !settings.tilt }
+                    Pill(stringResource(R.string.motion_shake), settings.shake, fg, fg2) { settings.shake = !settings.shake }
                 }
-                Pill("Settings", settingsOpen, fg, fg2) {
+                Pill(stringResource(R.string.action_settings), settingsOpen, fg, fg2) {
                     settingsOpen = !settingsOpen
                     if (settingsOpen) tuneOpen = false
                 }
@@ -481,7 +483,7 @@ private fun Studio(
                     Modifier.heightIn(max = 300.dp).verticalScroll(rememberScrollState()),
                     verticalArrangement = Arrangement.spacedBy(6.dp),
                 ) {
-                    for ((key, label, range) in TUNE) {
+                    for ((key, labelRes, range) in TUNE) {
                         val v =
                             when (key) {
                                 "weight" -> look.weight
@@ -494,13 +496,13 @@ private fun Studio(
                                 "rainRate" -> look.rainRate
                                 else -> look.speed
                             }
-                        TuneSlider(label, fmt(key, v), v, range, fg, fg2) { settings.setTweak(key, it) }
+                        TuneSlider(stringResource(labelRes), fmt(key, v, ctx), v, range, fg, fg2) { settings.setTweak(key, it) }
                     }
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                        Pill("Light", look.shade, fg, fg2) { settings.setTweak("shade", if (look.shade) 0f else 1f) }
-                        Pill("Glow", look.glow, fg, fg2) { settings.setTweak("glow", if (look.glow) 0f else 1f) }
-                        Pill("Caustics", look.caustic, fg, fg2) { settings.setTweak("caustic", if (look.caustic) 0f else 1f) }
-                        Pill("Reset", false, fg, fg2) { settings.resetTweaks() }
+                        Pill(stringResource(R.string.tune_light), look.shade, fg, fg2) { settings.setTweak("shade", if (look.shade) 0f else 1f) }
+                        Pill(stringResource(R.string.tune_glow), look.glow, fg, fg2) { settings.setTweak("glow", if (look.glow) 0f else 1f) }
+                        Pill(stringResource(R.string.tune_caustics), look.caustic, fg, fg2) { settings.setTweak("caustic", if (look.caustic) 0f else 1f) }
+                        Pill(stringResource(R.string.tune_reset), false, fg, fg2) { settings.resetTweaks() }
                     }
                 }
             }
@@ -510,32 +512,34 @@ private fun Studio(
                     Modifier.heightIn(max = 300.dp).verticalScroll(rememberScrollState()),
                     verticalArrangement = Arrangement.spacedBy(14.dp),
                 ) {
-                    Text("THEME", color = fg2, fontSize = 11.sp, letterSpacing = 1.4.sp)
+                    Text(stringResource(R.string.theme_label), color = fg2, fontSize = 11.sp, letterSpacing = 1.4.sp)
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        listOf("All", "System", "Light", "Dark").forEachIndexed { i, name ->
-                            Pill(name, settings.theme == i, fg, fg2) { settings.theme = i }
+                        listOf(R.string.theme_all, R.string.theme_system, R.string.theme_light, R.string.theme_dark).forEachIndexed { i, nameRes ->
+                            Pill(stringResource(nameRes), settings.theme == i, fg, fg2) { settings.theme = i }
                         }
                     }
                     Text(
-                        when (settings.theme) {
-                            THEME_LIGHT -> "Only pale liquids."
-                            THEME_DARK -> "Only dark liquids."
-                            THEME_SYSTEM -> "Follows your phone's light or dark mode."
-                            else -> "Shows every style."
-                        },
+                        stringResource(
+                            when (settings.theme) {
+                                THEME_LIGHT -> R.string.theme_light_desc
+                                THEME_DARK -> R.string.theme_dark_desc
+                                THEME_SYSTEM -> R.string.theme_system_desc
+                                else -> R.string.theme_all_desc
+                            },
+                        ),
                         color = fg2,
                         fontSize = 12.sp,
                     )
                     // Google Play installs go to the store page, where reviews and developer replies live.
                     // Other installs (F-Droid, downloaded APK) have no Play page, so they use email.
                     if (showRate) {
-                        SettingsLink("Rate & give feedback", fg, onRate)
+                        SettingsLink(stringResource(R.string.action_rate), fg, onRate)
                     } else {
-                        SettingsLink("Send feedback", fg, onFeedback)
+                        SettingsLink(stringResource(R.string.action_feedback), fg, onFeedback)
                     }
-                    SettingsLink("Privacy policy", fg) { legal = "Privacy policy" to PRIVACY_POLICY }
-                    SettingsLink("Terms of service", fg) { legal = "Terms of service" to TERMS_OF_SERVICE }
-                    Text("VERSION $versionName", color = fg2, fontSize = 11.sp, letterSpacing = 1.4.sp)
+                    SettingsLink(stringResource(R.string.privacy_policy), fg) { legal = R.string.privacy_policy to PRIVACY_POLICY }
+                    SettingsLink(stringResource(R.string.terms_of_service), fg) { legal = R.string.terms_of_service to TERMS_OF_SERVICE }
+                    Text(stringResource(R.string.version, versionName), color = fg2, fontSize = 11.sp, letterSpacing = 1.4.sp)
                 }
             }
 
@@ -545,15 +549,15 @@ private fun Studio(
                 modifier = Modifier.fillMaxWidth().padding(top = 4.dp),
                 shape = RoundedCornerShape(50),
                 colors = ButtonDefaults.buttonColors(containerColor = fg, contentColor = if (s.dark) Color(0xFF0B0D10) else Color(0xFFF4F2EE)),
-            ) { Text(if (unsupported) "Not supported on this device" else "Set as wallpaper", fontWeight = FontWeight.Light, fontSize = 15.sp, letterSpacing = .5.sp) }
+            ) { Text(stringResource(if (unsupported) R.string.wallpaper_unsupported else R.string.set_wallpaper), fontWeight = FontWeight.Light, fontSize = 15.sp, letterSpacing = .5.sp) }
         }
     }
 
-    legal?.let { (title, body) ->
+    legal?.let { (titleRes, body) ->
         AlertDialog(
             onDismissRequest = { legal = null },
-            confirmButton = { TextButton(onClick = { legal = null }) { Text("Close") } },
-            title = { Text(title) },
+            confirmButton = { TextButton(onClick = { legal = null }) { Text(stringResource(R.string.action_close)) } },
+            title = { Text(stringResource(titleRes)) },
             text = { Column(Modifier.verticalScroll(rememberScrollState())) { Text(body, fontSize = 14.sp) } },
         )
     }

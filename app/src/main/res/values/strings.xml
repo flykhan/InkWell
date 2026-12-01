@@ -1,4 +1,81 @@
 <resources>
     <string name="app_name">InkWell</string>
     <string name="wallpaper_description">Ink drifting through liquid glass. Tap to drop, drag to stir.</string>
+
+    <!-- Studio screen -->
+    <string name="live_preview">Live preview — tap to drop, drag to stir</string>
+    <string name="unsupported_device">This device can\'t draw the ink.\nIt needs OpenGL ES with floating-point textures.</string>
+    <string name="set_wallpaper">Set as wallpaper</string>
+    <string name="wallpaper_unsupported">Not supported on this device</string>
+    <string name="action_rain">Rain</string>
+    <string name="action_clear">Clear</string>
+    <string name="action_save">Save</string>
+    <string name="action_tune">Tune</string>
+    <string name="action_settings">Settings</string>
+    <string name="label_motion">MOTION</string>
+    <string name="motion_tilt">Tilt</string>
+    <string name="motion_shake">Shake</string>
+
+    <!-- Tune panel -->
+    <string name="tune_weight">Weight</string>
+    <string name="tune_swirl">Swirl</string>
+    <string name="tune_linger">Linger</string>
+    <string name="tune_drop_size">Drop size</string>
+    <string name="tune_flow">Flow</string>
+    <string name="tune_ink_strength">Ink strength</string>
+    <string name="tune_brightness">Liquid brightness</string>
+    <string name="tune_tint">Liquid tint</string>
+    <string name="tune_rain_rate">Rain rate</string>
+    <string name="tune_light">Light</string>
+    <string name="tune_glow">Glow</string>
+    <string name="tune_caustics">Caustics</string>
+    <string name="tune_reset">Reset</string>
+    <string name="value_rises">Rises</string>
+    <string name="value_sinks">Sinks</string>
+    <string name="value_floats">Floats</string>
+
+    <!-- Settings panel -->
+    <string name="theme_label">THEME</string>
+    <string name="theme_all">All</string>
+    <string name="theme_system">System</string>
+    <string name="theme_light">Light</string>
+    <string name="theme_dark">Dark</string>
+    <string name="theme_all_desc">Shows every style.</string>
+    <string name="theme_system_desc">Follows your phone\'s light or dark mode.</string>
+    <string name="theme_light_desc">Only pale liquids.</string>
+    <string name="theme_dark_desc">Only dark liquids.</string>
+    <string name="action_rate">Rate &amp; give feedback</string>
+    <string name="action_feedback">Send feedback</string>
+    <string name="privacy_policy">Privacy policy</string>
+    <string name="terms_of_service">Terms of service</string>
+    <string name="version">VERSION %1$s</string>
+    <string name="action_close">Close</string>
+
+    <!-- Ink forms -->
+    <string name="form_swirl">Swirl</string>
+    <string name="form_bloom">Bloom</string>
+    <string name="form_ring">Ring</string>
+    <string name="form_burst">Burst</string>
+    <string name="form_thread">Thread</string>
+    <string name="form_mist">Mist</string>
+
+    <!-- Styles -->
+    <string name="style_porcelain">Porcelain</string>
+    <string name="style_sumi">Sumi</string>
+    <string name="style_tide">Tide</string>
+    <string name="style_abyss">Abyss</string>
+    <string name="style_crema">Crema</string>
+    <string name="style_incense">Incense</string>
+    <string name="style_aurora">Aurora</string>
+    <string name="style_blush">Blush</string>
+    <string name="style_ember">Ember</string>
+    <string name="style_orchid">Orchid</string>
+    <string name="style_moonstone">Moonstone</string>
+
+    <!-- Toasts -->
+    <string name="toast_saved">Saved to gallery</string>
+    <string name="toast_save_failed">Couldn\'t save the image</string>
+    <string name="toast_need_storage">Allow storage access to save images</string>
+    <string name="toast_no_email">No email app found. You can write to %1$s</string>
+    <string name="toast_no_store">No app can open the store page</string>
 </resources>

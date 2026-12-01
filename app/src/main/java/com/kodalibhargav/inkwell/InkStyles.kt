@@ -3,6 +3,7 @@ package com.kodalibhargav.inkwell
 import android.content.Context
 import android.content.SharedPreferences
 import android.content.res.Configuration
+import androidx.annotation.StringRes
 import java.util.concurrent.CopyOnWriteArrayList
 
 /**
@@ -10,7 +11,7 @@ import java.util.concurrent.CopyOnWriteArrayList
  */
 data class InkStyle(
     val id: String,
-    val name: String,
+    @StringRes val nameRes: Int,
     val mode: Int,
     val dark: Boolean,
     val top: String,
@@ -31,7 +32,7 @@ val STYLES =
     listOf(
         InkStyle(
             "porcelain",
-            "Porcelain",
+            R.string.style_porcelain,
             0,
             false,
             "#f5f3ef",
@@ -48,7 +49,7 @@ val STYLES =
         ),
         InkStyle(
             "sumi",
-            "Sumi",
+            R.string.style_sumi,
             0,
             false,
             "#f2eee5",
@@ -65,7 +66,7 @@ val STYLES =
         ),
         InkStyle(
             "tide",
-            "Tide",
+            R.string.style_tide,
             0,
             false,
             "#eef3f2",
@@ -82,7 +83,7 @@ val STYLES =
         ),
         InkStyle(
             "abyss",
-            "Abyss",
+            R.string.style_abyss,
             1,
             true,
             "#0a1f28",
@@ -99,7 +100,7 @@ val STYLES =
         ),
         InkStyle(
             "crema",
-            "Crema",
+            R.string.style_crema,
             2,
             true,
             "#3d281b",
@@ -116,7 +117,7 @@ val STYLES =
         ),
         InkStyle(
             "incense",
-            "Incense",
+            R.string.style_incense,
             1,
             true,
             "#19191c",
@@ -133,7 +134,7 @@ val STYLES =
         ),
         InkStyle(
             "aurora",
-            "Aurora",
+            R.string.style_aurora,
             1,
             true,
             "#0a0f24",
@@ -151,7 +152,7 @@ val STYLES =
         ),
         InkStyle(
             "blush",
-            "Blush",
+            R.string.style_blush,
             0,
             false,
             "#f6eeee",
@@ -168,7 +169,7 @@ val STYLES =
         ),
         InkStyle(
             "ember",
-            "Ember",
+            R.string.style_ember,
             1,
             true,
             "#1a0d09",
@@ -185,7 +186,7 @@ val STYLES =
         ),
         InkStyle(
             "orchid",
-            "Orchid",
+            R.string.style_orchid,
             1,
             true,
             "#150b20",
@@ -202,7 +203,7 @@ val STYLES =
         ),
         InkStyle(
             "moonstone",
-            "Moonstone",
+            R.string.style_moonstone,
             2,
             true,
             "#2a3138",
@@ -224,19 +225,19 @@ val STYLES =
  * damp the vortices so the shape stays readable instead of curling up.
  */
 class InkForm(
-    val name: String,
+    @StringRes val nameRes: Int,
     val curlMul: Float,
     val weightMul: Float,
 )
 
 val FORMS =
     listOf(
-        InkForm("Swirl", 1f, 1f),
-        InkForm("Bloom", .15f, .45f),
-        InkForm("Ring", .12f, .6f),
-        InkForm("Burst", .08f, .3f),
-        InkForm("Thread", .1f, 1f),
-        InkForm("Mist", .45f, .3f),
+        InkForm(R.string.form_swirl, 1f, 1f),
+        InkForm(R.string.form_bloom, .15f, .45f),
+        InkForm(R.string.form_ring, .12f, .6f),
+        InkForm(R.string.form_burst, .08f, .3f),
+        InkForm(R.string.form_thread, .1f, 1f),
+        InkForm(R.string.form_mist, .45f, .3f),
     )
 
 /** Theme choices: every style, follow the phone's light or dark mode, or only pale or only dark liquids. */
