@@ -19,8 +19,11 @@ android {
         applicationId = "com.kodalibhargav.inkwell"
         minSdk = 26
         targetSdk = 37
-        // 1.2.3 -> 10203; always increases with the version, as Play and F-Droid require
-        versionCode = versionParts[0] * 10_000 + versionParts[1] * 100 + versionParts[2]
+        // 1.2.3 -> 10203; always increases with the version, as Play and F-Droid require.
+        // CI builds also bump it with the run number, so Obtainium and Android see a new version
+        // even when the version name stays the same.
+        val ciRun = System.getenv("GITHUB_RUN_NUMBER")?.toIntOrNull()
+        versionCode = ciRun?.let { 20_000 + it } ?: (versionParts[0] * 10_000 + versionParts[1] * 100 + versionParts[2])
         versionName = appVersion
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
