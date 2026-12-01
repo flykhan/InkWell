@@ -7,6 +7,10 @@ name: Release
 on:
   push:
     branches: [main]
+    # 只改文档时不跑发布流程
+    paths-ignore:
+      - '**.md'
+      - 'docs/**'
 
 permissions:
   contents: write
